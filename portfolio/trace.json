@@ -1,0 +1,62 @@
+[
+  {
+    "entity": "/Dingo",
+    "sim_time_sec": 0,
+    "result": {
+      "result": 1
+    },
+    "state": {
+      "pose": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      }
+    }
+  },
+  {
+    "entity": "/Dingo2",
+    "sim_time_sec": 0,
+    "result": {
+      "result": 1
+    },
+    "state": {
+      "pose": {
+        "position": {
+          "x": 0,
+          "y": 1
+        }
+      }
+    }
+  },
+  {
+    "entity": "/Dingo",
+    "sim_time_sec": 5,
+    "result": {
+      "result": 1
+    },
+    "state": {
+      "pose": {
+        "position": {
+          "x": 2.9,
+          "y": 0
+        }
+      }
+    }
+  },
+  {
+    "entity": "/Dingo2",
+    "sim_time_sec": 10,
+    "result": {
+      "result": 1
+    },
+    "state": {
+      "pose": {
+        "position": {
+          "x": 1,
+          "y": 1
+        }
+      }
+    }
+  }
+]

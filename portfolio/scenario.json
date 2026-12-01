@@ -1,0 +1,27 @@
+{
+  "deadline_sec": 10,
+  "start_tolerance_m": 0.1,
+  "goal_tolerance_m": 0.2,
+  "entities": {
+    "/Dingo": {
+      "start_xy": [
+        0,
+        0
+      ],
+      "goal_xy": [
+        3,
+        0
+      ]
+    },
+    "/Dingo2": {
+      "start_xy": [
+        0,
+        1
+      ],
+      "goal_xy": [
+        3,
+        1
+      ]
+    }
+  }
+}
