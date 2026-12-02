@@ -1,26 +1,23 @@
 # 仓储多机器人导航轨迹与到点验收系统
 
-读取 ROS 2 仿真状态响应及车辆验收配置，针对每辆车核对重置位置、目标半径和时限。结果区分准时到达、超时、服务异常与轨迹不完整，可回查首次到点时间。
+Gazebo Sim 提供世界加载、仿真服务与系统插件。仓储验收扩展使用离线事件样本；在线 ROS 2 接入与多车联调需另行验证。
 
-**[查看核心源码 · `warehouse_acceptance.py`](warehouse_acceptance.py)**
+## 系统源码
 
-[test_portfolio.py](test_portfolio.py) · [scenario.json](scenario.json) · [trace.json](trace.json)
+系统采用 [gz-sim](https://github.com/gazebosim/gz-sim/tree/1a3bfbd602470e25539a40c4648d4d3e17284583) 的源码快照，点击下列目录或文件即可查看实现。
 
-## 快速运行
+- [仿真服务入口](src/Server.cc)
+- [仿真系统插件](src/systems)
+- [世界与机器人场景](examples/worlds)
+- [仿真测试](test)
 
-在本仓库根目录运行。环境要求：Python 3.11 或更高版本。
+[原工程构建与运行说明](README.upstream.md)
 
-```sh
-python warehouse_acceptance.py scenario.json trace.json
-python -B -m unittest discover -s . -v
-```
+## 本仓库扩展
 
-## 验证范围
+**[查看核心源码 · `warehouse_acceptance.py`](project-extensions/multi-robot-sil-acceptance/warehouse_acceptance.py)**
 
-回放时限为 10 秒、目标容差为 0.2 米的合成双车轨迹，一车在第 5 秒距目标 0.1 米，判为到点。另一车第 11 秒才抵达，按时限判为超时。
+[扩展说明、输入样例及运行步骤](project-extensions/multi-robot-sil-acceptance/README.md)。运行其中命令前，将当前目录切换到 `project-extensions/multi-robot-sil-acceptance`。
 
-[输入格式、接口说明与更多用法](IMPLEMENTATION.md)
+原工程的 GitHub Actions 配置保存在 `.github/upstream-workflows/`，可在本地查阅。
 
-## 接口与来源
-
-接口或数据格式参考 simulation_interfaces_examples。[来源与对应版本](UPSTREAM.md)
