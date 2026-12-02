@@ -1,30 +1,26 @@
 # 仓储多机器人导航轨迹与到点验收系统
 
-Gazebo Sim 提供世界加载、仿真服务与系统插件。仓储验收扩展使用离线事件样本；在线 ROS 2 接入与多车联调需另行验证。
+同一批配送车可能先后到站。验收程序读取仿真轨迹、目标半径和时限，逐车报告首次到点时间，并标出迟到或记录不完整的车辆。下面的样例使用保存的轨迹，可以离线重放。
 
-## 系统源码
+## 按车辆核对到点时间
 
-系统采用 [gz-sim](https://github.com/gazebosim/gz-sim/tree/1a3bfbd602470e25539a40c4648d4d3e17284583) 的源码快照，点击下列目录或文件即可查看实现。
+运行环境为 Python 3.11 或更高版本。
 
-- [仿真服务入口](src/Server.cc)
-- [仿真系统插件](src/systems)
-- [世界与机器人场景](examples/worlds)
-- [仿真测试](test)
+```sh
+cd project-extensions/multi-robot-sil-acceptance
+python warehouse_acceptance.py scenario.json trace.json
+python -B -m unittest discover -s . -v
+```
 
-[原工程构建与运行说明](README.upstream.md)
+回放时限为 10 秒、目标容差为 0.2 米的合成双车轨迹，一车在第 5 秒距目标 0.1 米，判为到点。另一车第 11 秒才抵达，按时限判为超时。
 
-## ROS 2 多机器人导航
+## 实现与文档
 
-导航栈使用 [Navigation2 的 Jazzy 版本](https://github.com/ros-navigation/navigation2/tree/c7046550547d382a5186d106b0895eda02485d7c)，保留各包许可和源文件。
+- [查看核心源码 · warehouse_acceptance.py](project-extensions/multi-robot-sil-acceptance/warehouse_acceptance.py)
+- [仿真服务入口](src/Server.cc) · [仿真系统插件](src/systems) · [世界与机器人场景](examples/worlds) · [仿真测试](test)
+- [ROS 2 多车启动](ros2/navigation2/nav2_bringup/launch/cloned_multi_tb3_simulation_launch.py) · [仓储地图](ros2/navigation2/nav2_bringup/maps/warehouse.yaml) · [导航参数](ros2/navigation2/nav2_bringup/params) · [导航示例](ros2/navigation2/nav2_bringup/README.md)
+- [接口、输入格式与示例](project-extensions/multi-robot-sil-acceptance/IMPLEMENTATION.md)
 
-- [多机器人仿真启动](ros2/navigation2/nav2_bringup/launch/cloned_multi_tb3_simulation_launch.py) · [双车独立配置的启动示例](ros2/navigation2/nav2_bringup/launch/unique_multi_tb3_simulation_launch.py)
-- [仓库栅格地图](ros2/navigation2/nav2_bringup/maps/warehouse.yaml) · [导航参数](ros2/navigation2/nav2_bringup/params) · [安装与运行示例](ros2/navigation2/nav2_bringup/README.md)
-- [路径规划服务](ros2/navigation2/nav2_planner) · [运动控制服务](ros2/navigation2/nav2_controller) · [导航行为树](ros2/navigation2/nav2_bt_navigator)
+## 开源组件与许可
 
-## 本仓库扩展
-
-**[查看核心源码 · `warehouse_acceptance.py`](project-extensions/multi-robot-sil-acceptance/warehouse_acceptance.py)**
-
-[扩展说明、输入样例及运行步骤](project-extensions/multi-robot-sil-acceptance/README.md)。运行其中命令前，将当前目录切换到 `project-extensions/multi-robot-sil-acceptance`。
-
-原工程的 GitHub Actions 配置保存在 `.github/upstream-workflows/`，可在本地查阅。
+Gazebo Sim 提供仿真世界与状态服务。Navigation2 提供 ROS 2 多车导航。 [Gazebo Sim 固定版本](https://github.com/gazebosim/gz-sim/tree/1a3bfbd602470e25539a40c4648d4d3e17284583) · [构建文档](README.upstream.md) · [许可说明](LICENSE) · [Navigation2 Jazzy](https://github.com/ros-navigation/navigation2/tree/c7046550547d382a5186d106b0895eda02485d7c) · [导航栈许可](ros2/navigation2/LICENSE)
