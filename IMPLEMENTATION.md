@@ -3,8 +3,8 @@
 Run the synthetic two-entity replay from the repo root.
 
 ```bash
-python portfolio/warehouse_acceptance.py portfolio/scenario.json portfolio/trace.json
-python -B -m unittest discover -s portfolio -v
+python warehouse_acceptance.py scenario.json trace.json
+python -B -m unittest discover -s . -v
 ```
 
 The input wraps the standardized ROS 2 `GetEntityState` response as nested `result.result` and `state.pose.position`. Add the requested entity name and elapsed simulator time, with a reset sample at zero for each entity. `Result.RESULT_OK` is 1. Record samples through the deadline to distinguish timeouts from incomplete traces. Sample responses are synthesized, and the tool makes no ROS service calls. Upstream API reference is at https://github.com/ros-simulation/simulation_interfaces.
