@@ -1,22 +1,24 @@
 # 仓储多机器人导航轨迹与到点验收系统
 
-同一批配送车可能先后到站。验收程序读取仿真轨迹、目标半径和时限，逐车报告首次到点时间，并标出迟到或记录不完整的车辆。下面的样例使用保存的轨迹，可以离线重放。
+仓内多车共用一张地图，每辆车却有各自的起点、目的地和到点时间。Gazebo Sim 提供仿真世界和实体状态，Navigation2 的多车启动示例给每辆车分配命名空间和初始位姿，并向导航节点传入地图与导航参数。验收程序接收保存的 ROS 2 `GetEntityState` 格式响应，为每辆车核对复位位置，并找出时限内首次进入目标半径的采样时刻。随仓库提供的双车轨迹为合成数据，可独立运行评分。
 
-## 按车辆核对到点时间
+## 用四条采样验收两辆车
 
-运行环境为 Python 3.11 或更高版本。
+`scenario.json` 给两车设定 10 秒时限，起点容差 0.1 米，目标半径 0.2 米。`trace.json` 在仿真时间 0 秒分别记录两车位于规定起点，随后各有一条采样。
+
+| 车辆与目标 | 后续采样 | 验收结果 |
+| --- | --- | --- |
+| `/Dingo` 去 (3, 0) | 5 秒时在 (2.9, 0)，相距 0.1 米 | `arrived`，首次观测到点时间为 5 秒。 |
+| `/Dingo2` 去 (3, 1) | 10 秒时仍在 (1, 1)，相距 2 米 | `timeout`，判定时间为 10 秒。 |
+
+为了区分超时和记录中断，若车辆始终未到点且采样提前结束，结果为 `incomplete`。另一项测试给第二辆车追加第 11 秒到站的记录，验收仍按第 10 秒超时处理。车辆各自的时间必须严格递增，不同车的消息可以交错。服务返回错误会记录错误码，零时刻位置偏离起点则返回 `start_mismatch`，便于先检查复位和采集过程。
+
+## 从仓库根目录回放轨迹
+
+以下命令使用 Python 3.11 或以上版本，读取本地记录，无需启动仿真服务。
 
 ```sh
 cd project-extensions/multi-robot-sil-acceptance
 python warehouse_acceptance.py scenario.json trace.json
 python -B -m unittest discover -s . -v
 ```
-
-回放时限为 10 秒、目标容差为 0.2 米的合成双车轨迹，一车在第 5 秒距目标 0.1 米，判为到点。另一车第 11 秒才抵达，按时限判为超时。
-
-## 实现与文档
-
-- [查看核心源码 · warehouse_acceptance.py](project-extensions/multi-robot-sil-acceptance/warehouse_acceptance.py)
-- [仿真服务入口](src/Server.cc) · [仿真系统插件](src/systems) · [世界与机器人场景](examples/worlds) · [仿真测试](test)
-- [ROS 2 多车启动](ros2/navigation2/nav2_bringup/launch/cloned_multi_tb3_simulation_launch.py) · [仓储地图](ros2/navigation2/nav2_bringup/maps/warehouse.yaml) · [导航参数](ros2/navigation2/nav2_bringup/params) · [Navigation2 多车导航示例](ros2/navigation2/nav2_bringup/README.md)
-- [接口、输入格式与示例](project-extensions/multi-robot-sil-acceptance/IMPLEMENTATION.md) · [Gazebo Sim 仿真文档](README.upstream.md)
